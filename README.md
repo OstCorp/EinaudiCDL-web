@@ -10,10 +10,17 @@ Nessun risultato viene salvato o inviato: a fine prova il simulatore mostra dove
 
 ## Cosa contiene questa repository
 
-Solo il file `index.html`, cioè il simulatore già pronto. Sorgenti e banca domande
-sono tenuti in una repository privata separata.
+- `index.html`: pagina iniziale con i 7 moduli ICDL (per ora è attivo solo Computer Essentials).
+- `computer-essentials.html`: il simulatore di Computer Essentials.
+
+Sorgenti e banca domande sono tenuti in una repository privata separata.
+
+## Come si abilita un nuovo modulo
+
+Si aggiunge il file HTML del simulatore del modulo e, in `index.html`, si scrive il suo nome
+nel campo `pagina` del modulo nell'elenco `MODULI`.
 
 ## Come si aggiorna
 
-Quando il simulatore cambia, si sostituisce `index.html` con la nuova versione di
+Quando il simulatore cambia, si sostituisce `computer-essentials.html` con la nuova versione di
 `Simulatore Computer Essentials.html`: GitHub Pages pubblica la modifica in un paio di minuti.
