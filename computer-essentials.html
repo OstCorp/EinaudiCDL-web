@@ -1620,11 +1620,21 @@ EMIT = ev => {
   if (r) it.verdict = r;
   if (MUT.has(ev.t) || SETT.has(ev.t) || ['view', 'sort', 'window', 'navigate', 'open_file'].includes(ev.t)) it.touched = true;
   if (first && answered(it)) refreshAnswered();
+  // L'azione conclude l'esercizio (giusta o sbagliata): si chiede se confermare, senza dire l'esito.
+  if (r) setTimeout(() => askConfirmPractice(it), 150);
 };
+function askConfirmPractice(it) {
+  if (X.list[X.idx] !== it || $('.modalbg') || $('#screen').classList.contains('hidden')) return;
+  closeMenus();
+  const last = X.idx === X.list.length - 1;
+  confirmBox('Hai eseguito un\'operazione che conclude l\'esercizio. Vuoi confermare la risposta' + (last ? '?' : ' e passare alla domanda successiva?'),
+    () => { if (last) { saveCurrentEnv(); $('#topbar .tbtn:not(.ghost)').click(); } else goTo(X.idx + 1); },
+    'Conferma', 'No, continuo a lavorare');
+}
 
-function confirmBox(text, yes) {
+function confirmBox(text, yes, okLabel = 'Consegna', noLabel = 'Annulla') {
   const bg = el('div', { class: 'modalbg' }, el('div', { class: 'modal' }, el('p', {}, text), el('div', { class: 'row' },
-    el('button', { class: 'sbtn', onclick: () => bg.remove() }, 'Annulla'), el('button', { class: 'pbtn', onclick: () => { bg.remove(); yes(); } }, 'Consegna'))));
+    el('button', { class: 'sbtn', onclick: () => bg.remove() }, noLabel), el('button', { class: 'pbtn', onclick: () => { bg.remove(); yes(); } }, okLabel))));
   $('#app').append(bg);
 }
 
