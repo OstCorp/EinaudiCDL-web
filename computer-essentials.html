@@ -49,6 +49,7 @@ input,textarea,select{font-family:inherit;font-size:inherit;user-select:text;-we
 .pbtn:hover{background:#264b8a}
 .pbtn:disabled{opacity:.45;cursor:default}
 .sbtn{background:#fff;color:#1d3a6b;border:1px solid #1d3a6b;border-radius:3px;padding:7px 18px;font-weight:600}
+.sbtn:disabled{opacity:.45;cursor:default}
 
 #block{position:absolute;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center}
 #block .msg{background:#fff;border-radius:4px;padding:18px 28px;font-size:16px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.3)}
@@ -1626,15 +1627,17 @@ EMIT = ev => {
 function askConfirmPractice(it) {
   if (X.list[X.idx] !== it || $('.modalbg') || $('#screen').classList.contains('hidden')) return;
   closeMenus();
-  const last = X.idx === X.list.length - 1;
+  it.att = Math.min(3, it.att + 1); // ogni azione conclusiva consuma un tentativo (massimo 3)
+  const left = 3 - it.att, last = X.idx === X.list.length - 1;
   confirmBox('Hai eseguito un\'operazione che conclude l\'esercizio. Vuoi confermare la risposta' + (last ? '?' : ' e passare alla domanda successiva?'),
     () => { if (last) { saveCurrentEnv(); $('#topbar .tbtn:not(.ghost)').click(); } else goTo(X.idx + 1); },
-    'Conferma', 'No, continuo a lavorare');
+    'Conferma', `Tentativi rimasti: ${left}. Riprova`,
+    () => { it.verdict = null; it.touched = false; it.env = null; applySetup(it.q); refreshAnswered(); }, left <= 0);
 }
 
-function confirmBox(text, yes, okLabel = 'Consegna', noLabel = 'Annulla') {
+function confirmBox(text, yes, okLabel = 'Consegna', noLabel = 'Annulla', no = null, noDisabled = false) {
   const bg = el('div', { class: 'modalbg' }, el('div', { class: 'modal' }, el('p', {}, text), el('div', { class: 'row' },
-    el('button', { class: 'sbtn', onclick: () => bg.remove() }, noLabel), el('button', { class: 'pbtn', onclick: () => { bg.remove(); yes(); } }, okLabel))));
+    el('button', { class: 'sbtn', disabled: noDisabled, onclick: () => { bg.remove(); no && no(); } }, noLabel), el('button', { class: 'pbtn', onclick: () => { bg.remove(); yes(); } }, okLabel))));
   $('#app').append(bg);
 }
 
