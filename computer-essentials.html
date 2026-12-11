@@ -1437,6 +1437,8 @@ const TRAIN = () => !!(X.mode && X.mode.cap);
 
 function showOnly(id) { for (const k of ['start', 'summary', 'theory', 'screen']) $('#' + k).classList.toggle('hidden', k !== id); }
 
+// Pagina dei moduli: presente solo nel sito pubblicato, dove il simulatore si chiama computer-essentials.html.
+const MODULI_URL = /computer-essentials\.html$/.test(location.pathname) ? 'index.html' : '';
 function startScreen() {
   clearInterval(X.tick); closeMenus();
   $('#topbar').classList.add('hidden'); $('#qpanel').classList.add('hidden');
@@ -1453,7 +1455,8 @@ function startScreen() {
     el('div', { style: 'font-weight:600' }, 'Set per capitolo (allenamento)'),
     el('ul', {}, el('li', {}, 'Ogni risposta viene corretta subito: hai 3 tentativi per domanda.'), el('li', {}, 'Quando rispondi giusto compare una breve spiegazione.')),
     el('div', { style: 'display:flex;justify-content:flex-end;margin-top:10px' }, el('button', { class: 'pbtn', onclick: () => startExam(sel.value) }, 'Inizia la prova')),
-    el('div', { class: 'note' }, `Prototipo: ${TEO.length} domande teoriche e ${PRA.length} pratiche nella banca.`)));
+    el('div', { class: 'note' }, `Prototipo: ${TEO.length} domande teoriche e ${PRA.length} pratiche nella banca.`),
+    MODULI_URL ? el('div', { style: 'margin-top:12px' }, el('a', { href: MODULI_URL, style: 'color:#1d3a6b' }, '‹ Torna alla scelta del modulo')) : null));
 }
 
 function startExam(modeId) {
@@ -1636,7 +1639,11 @@ function finish(reason) {
     }
   }
   ENV = baseEnv();
-  $('#topbar').classList.add('hidden'); $('#qpanel').classList.add('hidden');
+  $('#qpanel').classList.add('hidden');
+  const tb = $('#topbar'); tb.innerHTML = ''; tb.classList.remove('hidden');
+  tb.append(el('div', { class: 'brand' }, 'Computer Essentials', el('small', {}, 'Riepilogo')), el('div', { class: 'spacer' }),
+    ...(MODULI_URL ? [el('button', { class: 'tbtn ghost', onclick: () => { location.href = MODULI_URL; } }, 'Tutti i moduli')] : []),
+    el('button', { class: 'tbtn', onclick: startScreen }, 'Torna al menu'));
   showOnly('summary');
   const ok = X.list.filter(x => x.status === 'ok').length, tot = X.list.length;
   const pass = ok >= Math.ceil(tot * 0.75);
